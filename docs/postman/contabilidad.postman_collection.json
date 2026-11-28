@@ -4359,6 +4359,278 @@
           ]
         }
       ]
+    },
+    {
+      "name": "13. Prueba con Notificaciones (envía un evento real)",
+      "description": "Registra un pago a un vendedor para que el outbox de Contabilidad envíe `contabilidad.pago-vendedor.registrado` (v2) a Notificaciones (Equipo 3).\n\n- Use el entorno **render**: en local (sin `OUTBOX_DESTINOS`) el evento queda pendiente y las comprobaciones del outbox se omiten.\n- Ponga en `vendedorNotificaciones` (entorno) un vendedor que Notificaciones tenga configurado. Si queda vacío se usa uno nuevo y Notificaciones responde 202 sin notificar a nadie.\n- Ejecútela en orden; cada pasada deja una venta y un pago reales en la base de datos de Render y envía un evento real. Avise al Equipo 3.",
+      "item": [
+        {
+          "name": "Orden de 100.000 para el vendedor de Notificaciones -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/eventos/orden-confirmada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eventos",
+                "orden-confirmada"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventoOrdenNotif}}\",\n  \"version\": 1,\n  \"ocurridoEn\": \"{{ahoraIso}}\",\n  \"tipo\": \"orden.confirmada\",\n  \"numeroOrden\": \"{{ordenNotif}}\",\n  \"fecha\": \"{{ahoraIso}}\",\n  \"estado\": \"CONFIRMADA\",\n  \"moneda\": \"COP\",\n  \"lineas\": [{ \"vendedorId\": \"{{vendedorNotif}}\", \"valorBruto\": \"100000.00\" }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const s = Date.now();",
+                  "let vendedor = (pm.variables.get('vendedorNotificaciones') || '').trim();",
+                  "if (!vendedor) {",
+                  "  vendedor = 'V-PM-N-' + s;",
+                  "  console.warn('vendedorNotificaciones vacío: se usa ' + vendedor + '; Notificaciones responderá 202 y no notificará a nadie.');",
+                  "}",
+                  "pm.collectionVariables.set('vendedorNotif', vendedor);",
+                  "pm.collectionVariables.set('ahoraIso', new Date().toISOString());",
+                  "pm.collectionVariables.set('eventoOrdenNotif', 'evt-pm-notif-' + s);",
+                  "pm.collectionVariables.set('ordenNotif', 'ORD-PM-N-' + s);",
+                  "pm.collectionVariables.set('referenciaNotif', 'TRF-PM-N-' + s);",
+                  "pm.collectionVariables.set('entregaNotifIso', new Date(Date.now() - 4 * 24 * 3600 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Órdenes marca la entrega (hace 4 días) -> 200 LIBERADO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrow/marcar-entrega/{{ordenNotif}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrow",
+                "marcar-entrega",
+                "{{ordenNotif}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEntrega\": \"{{entregaNotifIso}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El escrow queda LIBERADO', () => pm.expect(pm.response.json().estado).to.eql('LIBERADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Outbox antes del pago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const esLocal = /localhost|127.0.0.1/.test(pm.variables.get('baseUrl'));",
+                  "const h = pm.response.json();",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "(esLocal ? pm.test.skip : pm.test)('El servicio informa el outbox', () => pm.expect(h.outbox).to.be.an('object'));",
+                  "if (h.outbox) {",
+                  "  pm.collectionVariables.set('outboxPendientesAntes', h.outbox.pendientes);",
+                  "  pm.collectionVariables.set('outboxDeadLetterAntes', h.outbox.deadLetter);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pago al vendedor de 10.000 -> 201 (genera el evento)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagos-vendedor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagos-vendedor"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendedorId\": \"{{vendedorNotif}}\",\n  \"valor\": \"10000.00\",\n  \"referencia\": \"{{referenciaNotif}}\",\n  \"soporte\": \"Prueba Postman con Notificaciones\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test('Pago del vendedor esperado', () => pm.expect(p.vendedorId).to.eql(pm.collectionVariables.get('vendedorNotif')));",
+                  "pm.collectionVariables.set('pagoNotifId', p.id);",
+                  "console.log('Pago ' + p.id + ' de ' + p.valor + ' al vendedor ' + p.vendedorId + '; cuentas: ' + p.aplicaciones.map((a) => a.periodo).join(', '));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Outbox después del pago (espera 10 s) -> evento entregado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// El relay revisa el outbox cada 5 s; se espera a que entregue el evento del pago.",
+                  "setTimeout(() => {}, 10000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const esLocal = /localhost|127.0.0.1/.test(pm.variables.get('baseUrl'));",
+                  "const h = pm.response.json();",
+                  "const antesPend = Number(pm.collectionVariables.get('outboxPendientesAntes'));",
+                  "const antesDead = Number(pm.collectionVariables.get('outboxDeadLetterAntes'));",
+                  "const t = esLocal ? pm.test.skip : pm.test;",
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "t('El evento del pago ya salió del outbox (pendientes igual que antes del pago)', () => pm.expect(h.outbox.pendientes, 'Sigue pendiente: Notificaciones no respondió 2xx; revise los logs de Render').to.eql(antesPend));",
+                  "t('Ningún evento pasó a dead-letter', () => pm.expect(h.outbox.deadLetter).to.eql(antesDead));",
+                  "if (esLocal) console.log('En local no hay destino configurado: el evento queda PENDIENTE en contabilidad.outbox.');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
