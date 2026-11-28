@@ -84,6 +84,12 @@ quedan pendientes; por eso la carpeta compara el valor justo antes y después de
 cero. Cada pasada deja una venta y un pago reales en la base de datos de Render: avise al Equipo 3
 antes de probar.
 
+Sin Postman, la misma prueba está en `apps/api/scripts/probar-notificaciones.sh` (Git Bash):
+
+```bash
+API_KEY=... TOKEN_ADMIN=... VENDEDOR=... bash apps/api/scripts/probar-notificaciones.sh
+```
+
 ## Qué prueba
 
 | Carpeta | Casos |
