@@ -27,7 +27,7 @@ Versión 1 de la API del módulo de Contabilidad del marketplace. Se basa en las
 | Consumidor | Cabecera | Uso |
 |---|---|---|
 | Módulos del marketplace (Órdenes, Pagos) | `x-api-key: <clave>` | Endpoints `/eventos/*` y escrow de servicio |
-| Usuarios (ADMIN, VENDEDOR) | `Authorization: Bearer <token>` | Consultas y operaciones contables |
+| Usuarios (ADMIN, VENDEDOR, COMPRADOR) | `Authorization: Bearer <token>` | Consultas y operaciones contables (COMPRADOR solo `GET /me`) |
 
 Sin credenciales válidas la respuesta es `401`. Con credenciales pero sin el rol requerido, `403`.
 
@@ -146,7 +146,9 @@ Todos los eventos llevan `eventId` (clave de idempotencia), `version: 1`, `tipo`
 }
 ```
 
-Un reintento devuelve `"resultado": "SIN_CAMBIOS"`.
+Un reintento devuelve `"resultado": "SIN_CAMBIOS"`. `marcar-entrega` y `bloquear` crean el
+registro si el pedido aún no lo tiene. `GET /escrow/{pedidoId}` y `desbloquear` responden `404`
+(`NO_ENCONTRADO`) si no existe.
 
 ### 3.4 Consultas y operaciones contables (usuarios)
 
@@ -205,9 +207,9 @@ dead-letter.
 Cabeceras: `content-type: application/json`, `x-event-id`, `x-event-type`, `x-correlation-id`
 (si existe) y `x-api-key` (si el consumidor la exige). El consumidor debe deduplicar por `eventId`.
 
-| `tipo` | Cuándo | Consumidor previsto |
+| `tipo` | Cuándo | Consumidor |
 |---|---|---|
-| `contabilidad.pago-vendedor.registrado` (v2) | Pago acreditado a un vendedor | Notificaciones (HU-NOT-05) |
+| `contabilidad.pago-vendedor.registrado` (v2) | Pago acreditado a un vendedor | Notificaciones (HU-NOT-05), activo; probado de punta a punta el 2026-11-27 |
 | `contabilidad.venta.registrada` | Venta, comisión y cuenta por pagar creadas | |
 | `contabilidad.ajuste.registrado` | Ajuste por devolución o cancelación | |
 | `contabilidad.conciliacion.cerrada` | Conciliación marcada como conciliada | |
@@ -274,6 +276,10 @@ Todos los errores usan RFC 7807 (`application/problem+json`):
 | 429 | `DEMASIADAS_PETICIONES` | Se superó el límite de peticiones |
 | 500 | `ERROR_INTERNO` | Error no controlado |
 | 503 | | `/health` con la base de datos caída |
+
+**Límite de peticiones** (por IP, ventana de 1 minuto; cabeceras `RateLimit` y `RateLimit-Policy`):
+`/eventos/*` 3000, `/exportaciones/*` 20 y el resto 300; `/health`, `/docs` y `/openapi.json` no
+tienen límite. Al superarlo responde `429`.
 
 ## 5. Versionado
 

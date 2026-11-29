@@ -67,6 +67,29 @@ npm run probar:auth -- --api http://localhost:3000/api/contabilidad   # además 
 Inicia sesión con cada usuario, verifica el token con el JWKS del proyecto (como hace
 `AUTH_MODE=jwks`) y muestra el rol detectado. No necesita base de datos.
 
+## Prueba manual con Notificaciones
+
+La carpeta **13** envía un evento real a Notificaciones (Equipo 3) a través del outbox de
+Contabilidad en Render; Postman no llama a Notificaciones directamente.
+
+1. Seleccione el entorno **render** con `apiKeyServicio` y `tokenAdmin`.
+2. En `vendedorNotificaciones` ponga un vendedor que Notificaciones tenga configurado (pídalo al
+   Equipo 3). Vacío, se usa un vendedor nuevo y Notificaciones responde `202` sin notificar.
+3. Ejecute la carpeta 13 completa, en orden (Run folder). El último paso espera 10 s.
+4. Si "El evento del pago ya salió del outbox" falla, Notificaciones no respondió `2xx`: el relay
+   reintenta (hasta 8 veces) y el detalle está en los logs de Render.
+
+`outbox.pendientes` en `/health` cuenta también los eventos sin destino (venta, escrow), que se
+quedan pendientes; por eso la carpeta compara el valor justo antes y después del pago, no contra
+cero. Cada pasada deja una venta y un pago reales en la base de datos de Render: avise al Equipo 3
+antes de probar.
+
+Sin Postman, la misma prueba está en `apps/api/scripts/probar-notificaciones.sh` (Git Bash):
+
+```bash
+API_KEY=... TOKEN_ADMIN=... VENDEDOR=... bash apps/api/scripts/probar-notificaciones.sh
+```
+
 ## Qué prueba
 
 | Carpeta | Casos |
@@ -83,6 +106,7 @@ Inicia sesión con cada usuario, verifica el token con el JWKS del proyecto (com
 | 10. HU-CON-11 Auditoría | el pago de la carpeta 9 aparece auditado por el administrador con los valores antes (cuenta PENDIENTE) y después (PARCIAL); filtro por usuario y día de hoy; comprador → 403; entidad inválida → 400 |
 | 11. HU-CON-08 Exportar a Excel | mes en curso → 200 con tipo .xlsx, nombre `contabilidad_<desde>_<hasta>.xlsx` y contenido ZIP; administrador con filtro de vendedor → 200; rango invertido → 400; sistema → 403 |
 | 12. Escrow | orden nueva; sin registro → 404; Órdenes marca la entrega → RETENIDO 72 h; repetir → SIN_CAMBIOS; pago durante la retención → 422 SALDO_RETENIDO_ESCROW; bloquear por PQR → BLOQUEADO; desbloquear como sistema → 403; sin motivo → 400; el administrador desbloquea → vuelve a RETENIDO |
+| 13. Prueba con Notificaciones | orden nueva para `vendedorNotificaciones`; entrega hace 4 días → LIBERADO; outbox antes del pago; pago de 10.000 → 201 (genera `contabilidad.pago-vendedor.registrado`); tras 10 s, el outbox tiene los mismos pendientes que antes del pago (el evento salió) y ningún dead-letter nuevo. Solo con el entorno **render**; en local se omiten las comprobaciones del outbox |
 
 La retención de 72 h se libera sola; para poder pagar, las carpetas 8 y 9 registran la entrega 4 días
 atrás.
