@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { parseArgs } from 'node:util';
-import { createPool, opcionesPoolDesdeEntorno } from '../src/infrastructure/persistence/postgres/pool';
+import {
+  createPool,
+  opcionesPoolDesdeEntorno,
+} from '../src/infrastructure/persistence/postgres/pool';
 import { PgOutboxPublisher } from '../src/infrastructure/persistence/postgres/PgOutboxPublisher';
 
 /**
@@ -80,10 +83,14 @@ try {
   if (fila?.estado === 'PUBLICADO') {
     console.log(`OK: Notificaciones lo recibió (2xx). eventId ${String(fila.event_id)}`);
   } else if (fila && Number(fila.intentos) > 0) {
-    console.log(`FALLÓ: ${String(fila.ultimo_error)}. El relay reintentará; revisar OUTBOX_* en Render.`);
+    console.log(
+      `FALLÓ: ${String(fila.ultimo_error)}. El relay reintentará; revisar OUTBOX_* en Render.`,
+    );
     process.exitCode = 1;
   } else {
-    console.log('SIN ENVÍO: el relay no lo tomó. ¿Render está activo y OUTBOX_DESTINOS configurado?');
+    console.log(
+      'SIN ENVÍO: el relay no lo tomó. ¿Render está activo y OUTBOX_DESTINOS configurado?',
+    );
     process.exitCode = 1;
   }
 } finally {
