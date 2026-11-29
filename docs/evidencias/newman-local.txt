@@ -1,0 +1,511 @@
+newman
+
+Contabilidad - Marketplace (API v1)
+
+Folder 1. Sistema
+Sub-folder Health (público)
+  GET http://localhost:3000/api/contabilidad/health [200 OK, 1.19kB, 24ms]
+  Pass  HTTP 200
+  Pass  La base de datos responde
+
+Sub-folder Me - vendedor
+  GET http://localhost:3000/api/contabilidad/me [200 OK, 1.16kB, 4ms]
+  Pass  HTTP 200
+  Pass  Rol VENDEDOR
+
+Sub-folder Me - administrador
+  GET http://localhost:3000/api/contabilidad/me [200 OK, 1.14kB, 3ms]
+  Pass  HTTP 200
+  Pass  Rol ADMIN
+
+Sub-folder Me - sin token -> 401
+  GET http://localhost:3000/api/contabilidad/me [401 Unauthorized, 1.32kB, 4ms]
+  Pass  HTTP 401
+  Pass  Código NO_AUTENTICADO
+
+Folder 2. HU-CON-09 Comisión
+Sub-folder Consultar comisión vigente (administrador)
+  GET http://localhost:3000/api/contabilidad/comisiones/configuracion [200 OK, 2.78kB, 9ms]
+  Pass  HTTP 200
+  Pass  Hay un porcentaje vigente
+
+Sub-folder Configurar como vendedor -> 403
+  PUT http://localhost:3000/api/contabilidad/comisiones/configuracion [403 Forbidden, 1.32kB, 3ms]
+  Pass  HTTP 403
+  Pass  Código NO_AUTORIZADO
+
+Sub-folder Porcentaje inválido -> 400
+  PUT http://localhost:3000/api/contabilidad/comisiones/configuracion [400 Bad Request, 1.35kB, 3ms]
+  Pass  HTTP 400
+  Pass  Código VALIDACION
+
+Sub-folder Vigencia solapada -> 409
+  PUT http://localhost:3000/api/contabilidad/comisiones/configuracion [409 Conflict, 1.37kB, 3ms]
+  Pass  HTTP 409
+  Pass  Código CONFLICTO
+
+Sub-folder Configurar como administrador (mismo %) -> 200
+  PUT http://localhost:3000/api/contabilidad/comisiones/configuracion [200 OK, 2.97kB, 8ms]
+  Pass  HTTP 200
+  Pass  La nueva vigencia queda abierta
+  Pass  La anterior se cerró el día previo
+
+Folder 3. HU-CON-01 Registrar venta
+Sub-folder Orden confirmada multi-vendedor -> 201 PROCESADO
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.16kB, 11ms]
+  Pass  HTTP 201
+  Pass  Resultado PROCESADO
+
+Sub-folder Mismo evento otra vez -> 200 YA_PROCESADO
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [200 OK, 1.16kB, 2ms]
+  Pass  HTTP 200
+  Pass  Resultado YA_PROCESADO
+
+Sub-folder Misma orden con otro eventId -> 409 ORDEN_DUPLICADA
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [409 Conflict, 1.39kB, 3ms]
+  Pass  HTTP 409
+  Pass  Código ORDEN_DUPLICADA
+
+Sub-folder Orden PENDIENTE -> 200 IGNORADO
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [200 OK, 1.23kB, 3ms]
+  Pass  HTTP 200
+  Pass  Resultado IGNORADO
+
+Sub-folder Evento inválido -> 400
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [400 Bad Request, 1.58kB, 1ms]
+  Pass  HTTP 400
+  Pass  Detalla los campos con error
+
+Sub-folder Enviar como administrador -> 403
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [403 Forbidden, 1.33kB, 2ms]
+  Pass  HTTP 403
+
+Folder 4. Consultas (ventas y cuentas por pagar)
+Sub-folder Ventas del vendedor 1
+  GET http://localhost:3000/api/contabilidad/ventas?vendedorId=V-PM-1795979429919-1 [200 OK, 1.48kB, 3ms]
+  Pass  HTTP 200
+  Pass  Una sola venta (sin duplicados)
+  Pass  Comisión con el % vigente
+  Pass  bruto = comisión + neto
+
+Sub-folder Periodos con ventas
+  GET http://localhost:3000/api/contabilidad/periodos [200 OK, 1.1kB, 1ms]
+  Pass  HTTP 200
+  Pass  Incluye el periodo de la venta
+
+Sub-folder Ventas del periodo
+  GET http://localhost:3000/api/contabilidad/ventas?periodo=2026-11-Q2&size=200 [200 OK, 24.29kB, 4ms]
+  Pass  HTTP 200
+  Pass  Todas son del periodo
+
+Sub-folder Detalle de la venta del vendedor 1 (HU-CON-02)
+  GET http://localhost:3000/api/contabilidad/ventas/c1a87e74-e523-468e-bae6-0f8c56615380 [200 OK, 1.51kB, 1ms]
+  Pass  HTTP 200
+  Pass  Desglose bruto = comisión + neto
+  Pass  Neto igual al del listado
+  Pass  Trae nombre del vendedor y estado de origen
+
+Sub-folder Venta inexistente -> 404
+  GET http://localhost:3000/api/contabilidad/ventas/00000000-0000-4000-8000-000000000000 [404 Not Found, 1.35kB, 2ms]
+  Pass  HTTP 404
+  Pass  Código NO_ENCONTRADO
+
+Sub-folder Cuenta por pagar del vendedor 1
+  GET http://localhost:3000/api/contabilidad/cuentas-por-pagar?vendedorId=V-PM-1795979429919-1&periodo=2026-11-Q2 [200 OK, 1.26kB, 2ms]
+  Pass  HTTP 200
+  Pass  Saldo pendiente = neto de la venta
+
+Sub-folder Cuentas por pagar pendientes del periodo
+  GET http://localhost:3000/api/contabilidad/cuentas-por-pagar?periodo=2026-11-Q2&estado=PENDIENTE [200 OK, 7.42kB, 2ms]
+  Pass  HTTP 200
+  Pass  Incluye a los dos vendedores de la orden
+
+Sub-folder Resumen de saldo por vendedor (HU-CON-03)
+  GET http://localhost:3000/api/contabilidad/cuentas-por-pagar/resumen?periodo=2026-11-Q2 [200 OK, 9.82kB, 2ms]
+  Pass  HTTP 200
+  Pass  Un saldo por vendedor
+  Pass  Saldo del vendedor 1 = neto de su venta
+  Pass  Trae el nombre del vendedor
+
+Sub-folder Filtro inválido -> 400
+  GET http://localhost:3000/api/contabilidad/cuentas-por-pagar?periodo=2026-10-Q3 [400 Bad Request, 1.35kB, 2ms]
+  Pass  HTTP 400
+
+Folder 5. HU-CON-04 Conciliación
+Sub-folder Orden A de 100.000 (para pago exacto)
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.14kB, 6ms]
+  Pass  HTTP 201
+
+Sub-folder Pago exacto con la orden -> 201 CONCILIADO
+  POST http://localhost:3000/api/contabilidad/eventos/pago-recibido [201 Created, 1.21kB, 5ms]
+  Pass  HTTP 201
+  Pass  Se concilia automáticamente
+
+Sub-folder Mismo evento de pago otra vez -> 200 YA_PROCESADO
+  POST http://localhost:3000/api/contabilidad/eventos/pago-recibido [200 OK, 1.14kB, 2ms]
+  Pass  HTTP 200
+  Pass  Resultado YA_PROCESADO
+
+Sub-folder Misma referencia con otro eventId -> 409
+  POST http://localhost:3000/api/contabilidad/eventos/pago-recibido [409 Conflict, 1.37kB, 3ms]
+  Pass  HTTP 409
+  Pass  Código REFERENCIA_DUPLICADA
+
+Sub-folder Orden B de 100.000 (para pago con diferencia)
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.14kB, 6ms]
+  Pass  HTTP 201
+
+Sub-folder Pago de 95.000 sin órdenes -> SIN_CONCILIAR
+  POST http://localhost:3000/api/contabilidad/eventos/pago-recibido [201 Created, 1.21kB, 8ms]
+  Pass  HTTP 201
+  Pass  Queda en la bandeja
+
+Sub-folder Bandeja de pagos sin conciliar
+  GET http://localhost:3000/api/contabilidad/pagos-recibidos?estado=SIN_CONCILIAR [200 OK, 3.28kB, 2ms]
+  Pass  HTTP 200
+  Pass  Incluye el pago de 95.000
+
+Sub-folder Conciliar como sistema -> 403
+  POST http://localhost:3000/api/contabilidad/conciliaciones [403 Forbidden, 1.32kB, 1ms]
+  Pass  HTTP 403
+
+Sub-folder Conciliar 95.000 contra la orden B -> PENDIENTE (-5.000)
+  POST http://localhost:3000/api/contabilidad/conciliaciones [201 Created, 1.51kB, 3ms]
+  Pass  HTTP 201
+  Pass  Diferencia de -5.000 y estado PENDIENTE
+
+Sub-folder Conciliar el mismo pago otra vez -> 409
+  POST http://localhost:3000/api/contabilidad/conciliaciones [409 Conflict, 1.36kB, 2ms]
+  Pass  HTTP 409
+  Pass  Código CONCILIACION_DUPLICADA
+
+Sub-folder Pago inexistente -> 404
+  POST http://localhost:3000/api/contabilidad/conciliaciones [404 Not Found, 1.36kB, 2ms]
+  Pass  HTTP 404
+  Pass  Código PAGO_INEXISTENTE
+
+Sub-folder Detalle de la conciliación
+  GET http://localhost:3000/api/contabilidad/conciliaciones/9b205fce-9647-4b8f-8400-772728ccdd12 [200 OK, 1.51kB, 2ms]
+  Pass  HTTP 200
+  Pass  Detalle con la orden B
+
+Sub-folder Conciliaciones pendientes
+  GET http://localhost:3000/api/contabilidad/conciliaciones?estado=PENDIENTE [200 OK, 4.57kB, 2ms]
+  Pass  HTTP 200
+  Pass  Incluye la conciliación con diferencia
+
+Sub-folder Importar CSV (una fila nueva y una duplicada)
+  POST http://localhost:3000/api/contabilidad/pagos-recibidos/importar [200 OK, 1.36kB, 6ms]
+  Pass  HTTP 200
+  Pass  1 importado y 1 duplicado
+
+Folder 6. HU-CON-06 Ajustes
+Sub-folder Devolución parcial de 30.000 -> 201
+  POST http://localhost:3000/api/contabilidad/ajustes [201 Created, 1.6kB, 5ms]
+  Pass  HTTP 201
+  Pass  Comisión revertida con el % original
+  Pass  valor = comisión revertida + neto revertido
+  Pass  Guarda motivo y fecha
+
+Sub-folder Devolución mayor a lo pendiente -> 422
+  POST http://localhost:3000/api/contabilidad/ajustes [422 Unprocessable Entity, 1.39kB, 3ms]
+  Pass  HTTP 422
+  Pass  Código AJUSTE_EXCEDE_SALDO
+
+Sub-folder Cancelación del resto -> 201
+  POST http://localhost:3000/api/contabilidad/ajustes [201 Created, 1.6kB, 5ms]
+  Pass  HTTP 201
+  Pass  Revierte los 70.000 pendientes
+
+Sub-folder Venta inexistente -> 404
+  POST http://localhost:3000/api/contabilidad/ajustes [404 Not Found, 1.36kB, 2ms]
+  Pass  HTTP 404
+  Pass  Código ORDEN_INEXISTENTE
+
+Sub-folder Historial de ajustes de la venta
+  GET http://localhost:3000/api/contabilidad/ajustes?ventaId=c1a87e74-e523-468e-bae6-0f8c56615380 [200 OK, 2.16kB, 2ms]
+  Pass  HTTP 200
+  Pass  Dos ajustes que suman el valor bruto
+
+Sub-folder Evento orden.cancelada (vendedor 2) -> 201
+  POST http://localhost:3000/api/contabilidad/eventos/orden-cancelada [201 Created, 1.17kB, 5ms]
+  Pass  HTTP 201
+  Pass  PROCESADO
+
+Sub-folder Mismo evento otra vez -> 200 YA_PROCESADO
+  POST http://localhost:3000/api/contabilidad/eventos/orden-cancelada [200 OK, 1.17kB, 2ms]
+  Pass  HTTP 200
+  Pass  YA_PROCESADO
+
+Sub-folder Saldo del vendedor 2 queda en cero
+  GET http://localhost:3000/api/contabilidad/cuentas-por-pagar/resumen?periodo=2026-11-Q2 [200 OK, 9.97kB, 2ms]
+  Pass  HTTP 200
+  Pass  Saldo pendiente 0
+
+Sub-folder Orden nueva para devolución (vendedor propio, 100.000) -> 201
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.16kB, 5ms]
+  Pass  HTTP 201
+  Pass  PROCESADO
+
+Sub-folder Evento orden.devuelta parcial de 30.000 -> 201
+  POST http://localhost:3000/api/contabilidad/eventos/orden-devuelta [201 Created, 1.17kB, 5ms]
+  Pass  HTTP 201
+  Pass  PROCESADO
+
+Sub-folder Mismo evento orden.devuelta otra vez -> 200 YA_PROCESADO
+  POST http://localhost:3000/api/contabilidad/eventos/orden-devuelta [200 OK, 1.17kB, 3ms]
+  Pass  HTTP 200
+  Pass  YA_PROCESADO
+
+Sub-folder orden.devuelta mayor a lo pendiente (80.000 de 70.000) -> 422
+  POST http://localhost:3000/api/contabilidad/eventos/orden-devuelta [422 Unprocessable Entity, 1.39kB, 3ms]
+  Pass  HTTP 422
+  Pass  AJUSTE_EXCEDE_SALDO
+
+Sub-folder orden.devuelta sin valorDevuelto -> 400
+  POST http://localhost:3000/api/contabilidad/eventos/orden-devuelta [400 Bad Request, 1.33kB, 1ms]
+  Pass  HTTP 400
+  Pass  VALIDACION
+
+Folder 7. HU-CON-05 Reporte
+Sub-folder Reporte de hoy del vendedor 1 -> ventas menos ajustes
+  GET http://localhost:3000/api/contabilidad/reportes/ingresos?desde=2026-11-29&hasta=2026-11-29&vendedorId=V-PM-1795979429919-1 [200 OK, 1.79kB, 3ms]
+  Pass  HTTP 200
+  Pass  Venta de 100.000 y ajustes por 100.000
+  Pass  Totales = ventas − ajustes = 0
+  Pass  Control: bruto = comisión + neto
+  Pass  Un solo día, el de hoy
+
+Sub-folder Rango invertido -> 400
+  GET http://localhost:3000/api/contabilidad/reportes/ingresos?desde=2026-10-31&hasta=2026-10-01 [400 Bad Request, 1.33kB, 1ms]
+  Pass  HTTP 400
+
+Sub-folder Rango mayor a 366 días -> 400
+  GET http://localhost:3000/api/contabilidad/reportes/ingresos?desde=2024-01-01&hasta=2025-01-01 [400 Bad Request, 1.32kB, 2ms]
+  Pass  HTTP 400
+
+Folder 8. HU-CON-10 Pagos a vendedores
+Sub-folder Orden de 100.000 (para pagar al vendedor)
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.14kB, 5ms]
+  Pass  HTTP 201
+
+Sub-folder Pago sin entrega -> 422 SALDO_RETENIDO_ESCROW
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [422 Unprocessable Entity, 1.49kB, 4ms]
+  Pass  HTTP 422
+  Pass  Saldo retenido por escrow
+
+Sub-folder Órdenes marca la entrega (hace 4 días) -> 200 LIBERADO
+  POST http://localhost:3000/api/contabilidad/escrow/marcar-entrega/ORD-PM-P-1795979430651 [200 OK, 1.34kB, 3ms]
+  Pass  HTTP 200
+  Pass  Pedido LIBERADO
+
+Sub-folder Pago parcial de 40.000 -> 201 PARCIAL
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [201 Created, 1.55kB, 6ms]
+  Pass  HTTP 201
+  Pass  Guarda referencia y soporte
+  Pass  La cuenta queda PARCIAL
+
+Sub-folder Misma referencia -> 409 REFERENCIA_DUPLICADA
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [409 Conflict, 1.4kB, 2ms]
+  Pass  HTTP 409
+  Pass  Código REFERENCIA_DUPLICADA
+
+Sub-folder Pago mayor al saldo -> 422 PAGO_EXCEDE_SALDO
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [422 Unprocessable Entity, 1.4kB, 4ms]
+  Pass  HTTP 422
+  Pass  Código PAGO_EXCEDE_SALDO
+
+Sub-folder Pago como vendedor -> 403
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [403 Forbidden, 1.32kB, 2ms]
+  Pass  HTTP 403
+
+Sub-folder Pago del resto -> 201 PAGADO
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [201 Created, 1.54kB, 6ms]
+  Pass  HTTP 201
+  Pass  La cuenta queda PAGADO con saldo 0
+
+Sub-folder Historial de pagos del vendedor
+  GET http://localhost:3000/api/contabilidad/pagos-vendedor?vendedorId=V-PM-P-1795979430651 [200 OK, 2.05kB, 3ms]
+  Pass  HTTP 200
+  Pass  Dos pagos, del más reciente al más antiguo
+
+Sub-folder Cuenta del vendedor queda PAGADO
+  GET http://localhost:3000/api/contabilidad/cuentas-por-pagar?vendedorId=V-PM-P-1795979430651 [200 OK, 1.26kB, 2ms]
+  Pass  HTTP 200
+  Pass  Estado PAGADO y saldo 0
+
+Folder 9. HU-CON-07 Estado por vendedor
+Sub-folder Orden de 100.000 (vendedor nuevo)
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.14kB, 5ms]
+  Pass  HTTP 201
+
+Sub-folder Órdenes marca la entrega (hace 4 días) -> 200 LIBERADO
+  POST http://localhost:3000/api/contabilidad/escrow/marcar-entrega/ORD-PM-E-1795979430826 [200 OK, 1.34kB, 8ms]
+  Pass  HTTP 200
+  Pass  Pedido LIBERADO
+
+Sub-folder Pago parcial de 40.000
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [201 Created, 1.53kB, 5ms]
+  Pass  HTTP 201
+
+Sub-folder Estado del vendedor -> vendido, comisión, pagado, pendiente y control
+  GET http://localhost:3000/api/contabilidad/vendedores/V-PM-E-1795979430826/estado [200 OK, 1.78kB, 3ms]
+  Pass  HTTP 200
+  Pass  Total vendido 100.000 y comisión con el % vigente
+  Pass  Pagado 40.000 y pendiente = neto − pagado
+  Pass  Regla de control cuadra
+  Pass  La quincena queda PARCIAL
+
+Sub-folder Quincena inválida -> 400
+  GET http://localhost:3000/api/contabilidad/vendedores/V-PM-E-1795979430826/estado?desde=2026-10-01 [400 Bad Request, 1.35kB, 1ms]
+  Pass  HTTP 400
+
+Sub-folder Consultar como sistema -> 403
+  GET http://localhost:3000/api/contabilidad/vendedores/V-PM-E-1795979430826/estado [403 Forbidden, 1.32kB, 1ms]
+  Pass  HTTP 403
+
+Folder 10. HU-CON-11 Auditoría
+Sub-folder Auditoría del pago de la carpeta 9 -> antes y después
+  GET http://localhost:3000/api/contabilidad/auditoria?entidad=pago_vendedor&size=200 [200 OK, 26.59kB, 3ms]
+  Pass  HTTP 200
+  Pass  El pago quedó auditado por el administrador
+  Pass  Guarda los valores antes y después
+
+Sub-folder Filtrar por usuario y día de hoy
+  GET http://localhost:3000/api/contabilidad/auditoria?usuario=u-admin&desde=2026-11-29&hasta=2026-11-29 [200 OK, 40.43kB, 3ms]
+  Pass  HTTP 200
+  Pass  Solo movimientos del administrador
+  Pass  Hay movimientos de hoy
+
+Sub-folder Consultar como comprador -> 403
+  GET http://localhost:3000/api/contabilidad/auditoria [403 Forbidden, 1.32kB, 1ms]
+  Pass  HTTP 403
+
+Sub-folder Entidad inválida -> 400
+  GET http://localhost:3000/api/contabilidad/auditoria?entidad=desconocida [400 Bad Request, 1.48kB, 1ms]
+  Pass  HTTP 400
+
+Folder 11. HU-CON-08 Exportar a Excel
+Sub-folder Exportar el mes en curso -> .xlsx
+  GET http://localhost:3000/api/contabilidad/exportaciones/excel?desde=2026-11-01&hasta=2026-11-29 [200 OK, 15.73kB, 18ms]
+  Pass  HTTP 200
+  Pass  Tipo .xlsx
+  Pass  Se descarga con el nombre del rango
+  Pass  Es un archivo ZIP (xlsx)
+
+Sub-folder Exportar como administrador -> 200
+  GET http://localhost:3000/api/contabilidad/exportaciones/excel?desde=2026-11-01&hasta=2026-11-29&vendedorId=V-PM-P-1795979430651 [200 OK, 11.32kB, 10ms]
+  Pass  HTTP 200
+
+Sub-folder Rango invertido -> 400
+  GET http://localhost:3000/api/contabilidad/exportaciones/excel?desde=2026-11-29&hasta=2020-01-01 [400 Bad Request, 1.33kB, 1ms]
+  Pass  HTTP 400
+
+Sub-folder Exportar como sistema -> 403
+  GET http://localhost:3000/api/contabilidad/exportaciones/excel?desde=2026-11-01&hasta=2026-11-29 [403 Forbidden, 1.32kB, 2ms]
+  Pass  HTTP 403
+
+Folder 12. Escrow (retención de 72 h y bloqueo por PQR)
+Sub-folder Orden de 100.000 (para escrow)
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.14kB, 8ms]
+  Pass  HTTP 201
+
+Sub-folder Sin entrega: el pedido no tiene registro -> 404
+  GET http://localhost:3000/api/contabilidad/escrow/ORD-PM-X-1795979431076 [404 Not Found, 1.35kB, 2ms]
+  Pass  HTTP 404
+
+Sub-folder Órdenes marca la entrega ahora -> 200 RETENIDO
+  POST http://localhost:3000/api/contabilidad/escrow/marcar-entrega/ORD-PM-X-1795979431076 [200 OK, 1.34kB, 4ms]
+  Pass  HTTP 200
+  Pass  RETENIDO 72 h
+
+Sub-folder Marcar la entrega otra vez -> SIN_CAMBIOS
+  POST http://localhost:3000/api/contabilidad/escrow/marcar-entrega/ORD-PM-X-1795979431076 [200 OK, 1.34kB, 3ms]
+  Pass  SIN_CAMBIOS
+
+Sub-folder Pago durante la retención -> 422 SALDO_RETENIDO_ESCROW
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [422 Unprocessable Entity, 1.49kB, 4ms]
+  Pass  Retenido
+
+Sub-folder Bloquear por PQR -> 200 BLOQUEADO
+  POST http://localhost:3000/api/contabilidad/escrow/bloquear/ORD-PM-X-1795979431076 [200 OK, 1.37kB, 4ms]
+  Pass  HTTP 200
+  Pass  BLOQUEADO
+
+Sub-folder Consultar estado (administrador) -> BLOQUEADO
+  GET http://localhost:3000/api/contabilidad/escrow/ORD-PM-X-1795979431076 [200 OK, 1.35kB, 2ms]
+  Pass  HTTP 200
+  Pass  Estado BLOQUEADO
+
+Sub-folder Desbloquear como sistema -> 403
+  POST http://localhost:3000/api/contabilidad/escrow/desbloquear/ORD-PM-X-1795979431076 [403 Forbidden, 1.32kB, 2ms]
+  Pass  HTTP 403
+
+Sub-folder Desbloquear sin motivo -> 400
+  POST http://localhost:3000/api/contabilidad/escrow/desbloquear/ORD-PM-X-1795979431076 [400 Bad Request, 1.31kB, 1ms]
+  Pass  HTTP 400
+
+Sub-folder El administrador desbloquea -> vuelve a RETENIDO
+  POST http://localhost:3000/api/contabilidad/escrow/desbloquear/ORD-PM-X-1795979431076 [200 OK, 1.34kB, 4ms]
+  Pass  HTTP 200
+  Pass  RETENIDO (aún no pasan las 72 h)
+
+Folder 13. Prueba con Notificaciones (envía un evento real)
+Sub-folder Orden de 100.000 para el vendedor de Notificaciones -> 201
+  -
+  | 'vendedorNotificaciones vacío: se usa V-PM-N-179597943
+  | 1255; Notificaciones responderá 202 y no notificará a 
+  | nadie.'
+  -
+  POST http://localhost:3000/api/contabilidad/eventos/orden-confirmada [201 Created, 1.14kB, 7ms]
+  Pass  HTTP 201
+
+Sub-folder Órdenes marca la entrega (hace 4 días) -> 200 LIBERADO
+  POST http://localhost:3000/api/contabilidad/escrow/marcar-entrega/ORD-PM-N-1795979431255 [200 OK, 1.34kB, 3ms]
+  Pass  HTTP 200
+  Pass  El escrow queda LIBERADO
+
+Sub-folder Outbox antes del pago
+  GET http://localhost:3000/api/contabilidad/health [200 OK, 1.19kB, 2ms]
+  Pass  HTTP 200
+  -  [skipped] El servicio informa el outbox
+
+Sub-folder Pago al vendedor de 10.000 -> 201 (genera el evento)
+  POST http://localhost:3000/api/contabilidad/pagos-vendedor [201 Created, 1.56kB, 7ms]
+  Pass  HTTP 201
+  Pass  Pago del vendedor esperado
+  -
+  | 'Pago 7d4775bb-3caa-401b-a8d1-23ed26af3e90 de 10000.00
+  |  al vendedor V-PM-N-1795979431255; cuentas: 2026-11-Q2
+  | '
+  -
+
+Sub-folder Outbox después del pago (espera 10 s) -> evento entregado
+  GET http://localhost:3000/api/contabilidad/health [200 OK, 1.19kB, 4ms]
+  Pass  HTTP 200
+  -  [skipped] El evento del pago ya salió del outbox (pendientes igual que antes del pago)
+  -  [skipped] Ningún evento pasó a dead-letter
+  -
+  | 'En local no hay destino configurado: el evento queda 
+  | PENDIENTE en contabilidad.outbox.'
+  -
+
+---------------------------------------------------------------
+|                         |        executed |          failed |
+--------------------------+-----------------+------------------
+|              iterations |               1 |               0 |
+--------------------------+-----------------+------------------
+|                requests |              93 |               0 |
+--------------------------+-----------------+------------------
+|            test-scripts |              93 |               0 |
+--------------------------+-----------------+------------------
+|      prerequest-scripts |             111 |               0 |
+--------------------------+-----------------+------------------
+|              assertions |             182 |               0 |
+---------------------------------------------------------------
+| total run duration: 11.6s                                   |
+---------------------------------------------------------------
+| total data received: 168.36kB (approx)                      |
+---------------------------------------------------------------
+| average response time: 3ms [min: 1ms, max: 24ms, s.d.: 3ms] |
+---------------------------------------------------------------

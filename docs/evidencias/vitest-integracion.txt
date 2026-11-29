@@ -1,0 +1,96 @@
+
+ RUN  v5.0.3 /tmp/claude-0/-home-user/05ab1989-d9be-5fee-a380-b7123da51e6f/scratchpad/repo/apps/api
+
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > registra venta, comisión, cuenta por pagar, inbox, auditoría y outbox 80ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > un evento repetido responde YA_PROCESADO y no duplica 46ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > una orden PENDIENTE se ignora y queda en evento_ignorado 34ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > una orden multi-vendedor genera una venta y una cuenta por vendedor 42ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > netos de 90.000 y 45.000 del mismo vendedor en la quincena suman 135.000 52ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > dos envíos simultáneos del mismo evento crean un solo registro 49ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > la misma orden con otro eventId responde 409 ORDEN_DUPLICADA, también en simultáneo 42ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > órdenes simultáneas del mismo vendedor no pierden sumas en la cuenta 76ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > sin porcentaje vigente responde 422 y no deja registros 42ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > cambiar el porcentaje no altera las ventas ya registradas (HU-CON-02) 62ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-01 - registrar una venta confirmada > la BD exige bruto = comisión + neto 37ms
+ ✓ |integration| test/integration/ventas.test.ts > GET /ventas > lista con filtros de fecha y vendedor, y paginación 59ms
+ ✓ |integration| test/integration/ventas.test.ts > GET /periodos y GET /cuentas-por-pagar > lista las cuentas por quincena con filtros 63ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-02 - GET /ventas/:id > entrega el desglose bruto / % / comisión / neto guardado en la BD 47ms
+ ✓ |integration| test/integration/ventas.test.ts > HU-CON-03 - GET /cuentas-por-pagar/resumen > suma el saldo por vendedor: netos de 90.000 y 45.000 -> 135.000 56ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > pago de 150.000 con órdenes de 100.000 + 50.000 se concilia automáticamente 178ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > pago de 95.000 contra una orden de 100.000 -> diferencia -5.000, PENDIENTE y auditada 75ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > una orden se paga en dos partes y no admite más de su valor 84ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > dos conciliaciones simultáneas no aplican dos veces el saldo de la misma orden 65ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > la misma conciliación enviada dos veces a la vez queda registrada una sola vez 146ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > evento repetido -> YA_PROCESADO; misma referencia con otro eventId -> 409 54ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > si las órdenes informadas no existen, el pago queda SIN_CONCILIAR con el motivo 49ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > importa un CSV: cada fila por separado, con conciliación automática 51ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > la BD exige diferencia = pago - aplicado y aplicado <= valor de la orden 58ms
+ ✓ |integration| test/integration/conciliaciones.test.ts > HU-CON-04 - conciliar pagos recibidos contra órdenes > GET /conciliaciones/{id} y filtros por fecha 83ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - criterios de aceptación del F01 > 1. solo permite ajustes sobre órdenes existentes 77ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - criterios de aceptación del F01 > 2. guarda motivo, fecha y valor (y el reverso con el % original) 83ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - criterios de aceptación del F01 > 3. actualiza el saldo de la cuenta por pagar 65ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - reglas D-07 y eventos > devolución parcial y luego cancelación cuadran al centavo con la venta 67ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - reglas D-07 y eventos > la BD exige valor = comisión revertida + neto revertido 55ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - reglas D-07 y eventos > ajustes simultáneos sobre la misma venta no superan su valor bruto 79ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - reglas D-07 y eventos > orden.cancelada es idempotente y ajusta a cada vendedor 59ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - reglas D-07 y eventos > orden.devuelta parcial y una orden nunca registrada (IGNORADO) 65ms
+ ✓ |integration| test/integration/ajustes.test.ts > HU-CON-06 - reglas D-07 y eventos > GET /ajustes filtra por fecha del ajuste 55ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > entrega el evento con su sobre y cabeceras, y lo marca PUBLICADO 40ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > reintenta con backoff y pasa a DEAD_LETTER al agotar los intentos 36ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > un error de red o un timeout también se reintenta, con el motivo guardado 80ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > solo toma los tipos con destino; "*" los cubre a todos 32ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > dos relays simultáneos no envían el mismo evento (FOR UPDATE SKIP LOCKED) 125ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > sin destinos no toca el outbox 32ms
+ ✓ |integration| test/integration/outboxRelay.test.ts > OutboxRelay contra PostgreSQL (GUIA_EQUIPO_6, sección 7) > GET /health informa los eventos pendientes y en dead-letter 50ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - criterios de aceptación del F01 > 1. registra fecha, valor, referencia y soporte del pago 95ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - criterios de aceptación del F01 > 2. aplica el pago a las cuentas pendientes más antiguas (FIFO por periodo) 46ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - criterios de aceptación del F01 > 3. docx: un pago de 90.000 deja la cuenta pagada y el saldo pendiente en 45.000 53ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - reglas D-06 > no permite pagar más del saldo y no deja rastros 47ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - reglas D-06 > la referencia no se repite para el mismo vendedor 53ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - reglas D-06 > descuenta el saldo a favor que dejó una cancelación sobre una cuenta pagada 55ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - reglas D-06 > pagos simultáneos al mismo vendedor no superan su saldo 61ms
+ ✓ |integration| test/integration/pagosVendedor.test.ts > HU-CON-10 - reglas D-06 > GET /pagos-vendedor filtra por vendedor y fecha 53ms
+ ✓ |integration| test/integration/reportes.test.ts > HU-CON-05 - criterios de aceptación del F01 > 1. permite seleccionar un rango de fechas (inclusivo) y lo valida 144ms
+ ✓ |integration| test/integration/reportes.test.ts > HU-CON-05 - criterios de aceptación del F01 > 2. muestra ventas, comisiones y valores netos 78ms
+ ✓ |integration| test/integration/reportes.test.ts > HU-CON-05 - criterios de aceptación del F01 > 3. el total coincide con las transacciones registradas (ajustes por su fecha) 88ms
+ ✓ |integration| test/integration/reportes.test.ts > HU-CON-05 - días en hora de Colombia (America/Bogota) > una venta a las 23:30 hora Colombia queda en ese día, aunque en UTC sea el siguiente 47ms
+ ✓ |integration| test/integration/exportacion.test.ts > HU-CON-08 - criterios de aceptación del F01 > 1 y 3. el periodo elegido se exporta con los mismos valores del reporte 201ms
+ ✓ |integration| test/integration/exportacion.test.ts > HU-CON-08 - criterios de aceptación del F01 > 2. exporta las columnas definidas (D-09) con los estados de pago y conciliación 107ms
+ ✓ |integration| test/integration/exportacion.test.ts > HU-CON-08 - criterios de aceptación del F01 > filtra por vendedor, valida el rango y exige rol 93ms
+ ✓ |integration| test/integration/comisiones.test.ts > HU-CON-09 - configurar el porcentaje de comisión > el contador consulta el porcentaje vigente 78ms
+ ✓ |integration| test/integration/comisiones.test.ts > HU-CON-09 - configurar el porcentaje de comisión > ni el vendedor ni el comprador pueden configurar 57ms
+ ✓ |integration| test/integration/comisiones.test.ts > HU-CON-09 - configurar el porcentaje de comisión > una nueva vigencia cierra la anterior el día previo y queda auditada 51ms
+ ✓ |integration| test/integration/comisiones.test.ts > HU-CON-09 - configurar el porcentaje de comisión > consulta el porcentaje vigente en cualquier fecha 53ms
+ ✓ |integration| test/integration/comisiones.test.ts > HU-CON-09 - configurar el porcentaje de comisión > rechaza una vigencia que se solaparía (409) sin dejar cambios 32ms
+ ✓ |integration| test/integration/comisiones.test.ts > HU-CON-09 - configurar el porcentaje de comisión > la BD impide vigencias solapadas aunque se salte el dominio 29ms
+ ✓ |integration| test/integration/comisiones.test.ts > CommissionConfigProvider (para la HU-CON-01) > aplica la prioridad vendedor > global dentro de la UnitOfWork 33ms
+ ✓ |integration| test/integration/escrow.test.ts > Escrow contra PostgreSQL > guarda el estado, lo audita y retiene el neto del pedido por vendedor y quincena 96ms
+ ✓ |integration| test/integration/escrow.test.ts > Escrow contra PostgreSQL > sin entrega no se le paga nada al vendedor 58ms
+ ✓ |integration| test/integration/escrow.test.ts > Escrow contra PostgreSQL > el pago respeta el bloqueo por PQR y se libera cuando el ADMIN desbloquea 88ms
+ ✓ |integration| test/integration/escrow.test.ts > Escrow contra PostgreSQL > la tabla escrow_pedido tiene RLS como el resto del esquema 47ms
+ ✓ |integration| test/integration/fundaciones.test.ts > Fase 1 - el módulo atraviesa todas las capas contra PostgreSQL > GET /health consulta la base de datos real 54ms
+ ✓ |integration| test/integration/fundaciones.test.ts > Fase 1 - el módulo atraviesa todas las capas contra PostgreSQL > publica /health, Swagger (/docs) y el contrato OpenAPI en la raíz del servicio 59ms
+ ✓ |integration| test/integration/fundaciones.test.ts > Fase 1 - el módulo atraviesa todas las capas contra PostgreSQL > el prefijo anterior /api/v1/contabilidad sigue respondiendo, marcado como obsoleto 29ms
+ ✓ |integration| test/integration/fundaciones.test.ts > Fase 1 - el módulo atraviesa todas las capas contra PostgreSQL > las migraciones crean el esquema contabilidad 29ms
+ ✓ |integration| test/integration/fundaciones.test.ts > PgUnitOfWork > confirma auditoría, inbox y outbox en una sola transacción 30ms
+ ✓ |integration| test/integration/fundaciones.test.ts > PgUnitOfWork > revierte todo si el trabajo falla 37ms
+ ✓ |integration| test/integration/fundaciones.test.ts > PgUnitOfWork > impide procesar dos veces el mismo evento (UNIQUE event_id) 25ms
+ ✓ |integration| test/integration/fundaciones.test.ts > PgUnitOfWork > registra eventos ignorados 25ms
+ ✓ |integration| test/integration/estadoVendedor.test.ts > HU-CON-07 - criterios de aceptación del F01 > 1 y 2. consulta por vendedor: total vendido, comisión, pagado y pendiente 143ms
+ ✓ |integration| test/integration/estadoVendedor.test.ts > HU-CON-07 - criterios de aceptación del F01 > 3. vendedor con movimientos en dos meses: al filtrar un mes solo aparece ese mes 69ms
+ ✓ |integration| test/integration/estadoVendedor.test.ts > HU-CON-07 - criterios de aceptación del F01 > regla de control: vendido − comisión − ajustes = pagado + pendiente, con saldo a favor 113ms
+ ✓ |integration| test/integration/rls.test.ts > Fase 3 - RLS en el esquema contabilidad (GUIA_EQUIPO_6, sección 4) > todas las tablas del esquema y la tabla de migraciones tienen RLS habilitado 52ms
+ ✓ |integration| test/integration/rls.test.ts > Fase 3 - RLS en el esquema contabilidad (GUIA_EQUIPO_6, sección 4) > el backend (dueño) lee y escribe; otro rol con permiso SELECT no ve ninguna fila 45ms
+ ✓ |integration| test/integration/rls.test.ts > Fase 3 - RLS en el esquema contabilidad (GUIA_EQUIPO_6, sección 4) > con los roles de Supabase (anon, authenticated) la migración les retira todo acceso 45ms
+ ✓ |integration| test/integration/auditoria.test.ts > HU-CON-11 - criterios de aceptación del F01 > 1. filtra por entidad, usuario y rango de fechas 126ms
+ ✓ |integration| test/integration/auditoria.test.ts > HU-CON-11 - criterios de aceptación del F01 > 2. muestra los valores antes y después del cambio 55ms
+ ✓ |integration| test/integration/auditoria.test.ts > HU-CON-11 - criterios de aceptación del F01 > 3. solo es accesible para el ADMIN 67ms
+ ✓ |integration| test/integration/auditoria.test.ts > HU-CON-11 - criterios de aceptación del F01 > pagina los resultados 49ms
+ ✓ |integration| test/integration/seeder.test.ts > seeds de desarrollo > ejecuta los archivos en orden y puede repetirse sin duplicar datos 56ms
+ ✓ |integration| test/integration/seeder.test.ts > seeds de desarrollo > si un archivo falla no deja datos parciales 51ms
+
+ Test Files  14 passed (14)
+      Tests  87 passed (87)
+   Start at  19:10:12
+   Duration  11.85s (tests 56%, import 33%, transform 8%, setup 2%)
+

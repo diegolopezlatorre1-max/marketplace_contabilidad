@@ -1,0 +1,313 @@
+
+ RUN  v5.0.3 /tmp/claude-0/-home-user/05ab1989-d9be-5fee-a380-b7123da51e6f/scratchpad/repo/apps/api
+
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > ActualizarEscrowUseCase (GUIA_EQUIPO_6, escrow) > marca la entrega, audita y publica; repetirla es SIN_CAMBIOS 17ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > ActualizarEscrowUseCase (GUIA_EQUIPO_6, escrow) > un módulo bloquea por PQR y el ADMIN desbloquea con el motivo en la auditoría 1ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > ActualizarEscrowUseCase (GUIA_EQUIPO_6, escrow) > el desbloqueo es solo del ADMIN, exige motivo y un pedido con registro 2ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > ActualizarEscrowUseCase (GUIA_EQUIPO_6, escrow) > marcar la entrega y bloquear son de los módulos (servicio); la consulta es del ADMIN 1ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > ActualizarEscrowUseCase (GUIA_EQUIPO_6, escrow) > rechaza una fecha de entrega futura sin guardar nada 1ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > Pago a vendedor con escrow (HU-CON-10 + escrow) > un pedido sin entrega retiene el pago hasta que Órdenes la marca y pasan 72 h 4ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > Pago a vendedor con escrow (HU-CON-10 + escrow) > un pedido RETENIDO no se paga hasta que pasan las 72 h 4ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > Pago a vendedor con escrow (HU-CON-10 + escrow) > un pedido BLOQUEADO por PQR no se paga hasta que el ADMIN lo desbloquea 4ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > Pago a vendedor con escrow (HU-CON-10 + escrow) > el evento del pago no incluye como asociadas las órdenes retenidas por escrow 2ms
+ ✓ |unit| test/unit/application/EscrowUseCase.test.ts > Pago a vendedor con escrow (HU-CON-10 + escrow) > lo retenido descuenta los ajustes ya registrados sobre la venta 2ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > docx: un pago de 90.000 deja la cuenta más antigua PAGADA y el saldo en 45.000 21ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > un pago parcial deja la cuenta PARCIAL 1ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > rechaza un pago mayor al saldo y no deja rastros 2ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > rechaza repetir la referencia para el mismo vendedor 2ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > descuenta el saldo a favor que dejó un ajuste sobre una cuenta ya pagada 6ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > registra auditoría con el antes y el después, y publica el evento 2ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > HU-NOT-05: el evento v2 identifica vendedor, monto y órdenes asociadas por quincena 4ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > solo el ADMIN registra pagos 1ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > RegistrarPagoVendedorUseCase (HU-CON-10) > rechaza una fecha futura 2ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > ListarPagosVendedorQuery (HU-CON-10) > filtra por vendedor y fecha del pago, del más reciente al más antiguo 2ms
+ ✓ |unit| test/unit/application/PagoVendedorUseCase.test.ts > ListarPagosVendedorQuery (HU-CON-10) > valida el rango y el rol 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > RegistrarPagoRecibidoUseCase > con órdenes concilia automáticamente: 150.000 vs 100.000 + 50.000 -> CONCILIADO 16ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > RegistrarPagoRecibidoUseCase > sin órdenes deja el pago SIN_CONCILIAR 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > RegistrarPagoRecibidoUseCase > si las órdenes informadas no existen, registra el pago sin conciliar y explica por qué 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > RegistrarPagoRecibidoUseCase > un evento repetido responde YA_PROCESADO; la misma referencia con otro eventId -> 409 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > RegistrarPagoRecibidoUseCase > solo el rol SISTEMA registra pagos 0ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > ConciliarPagoUseCase > pago de 95.000 contra una orden de 100.000 -> diferencia -5.000, PENDIENTE 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > ConciliarPagoUseCase > una orden pagada en dos pagos parciales cuadra y no admite más 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > ConciliarPagoUseCase > rechaza orden inexistente, pago inexistente y conciliar dos veces 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > ConciliarPagoUseCase > solo el CONTADOR concilia 0ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > ImportarPagosRecibidosUseCase > registra cada fila por separado: importado, duplicado y error 1ms
+ ✓ |unit| test/unit/application/ConciliacionUseCases.test.ts > Consultas de conciliación > lista pagos por estado y conciliaciones con su detalle 1ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > RegistrarAjusteUseCase (HU-CON-06, ajuste manual) > registra una devolución parcial: guarda motivo, fecha y valor y baja el saldo 19ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > RegistrarAjusteUseCase (HU-CON-06, ajuste manual) > solo permite ajustes sobre ventas existentes (ORDEN_INEXISTENTE) 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > RegistrarAjusteUseCase (HU-CON-06, ajuste manual) > un ajuste que excede lo ajustable no deja rastros (rollback) 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > RegistrarAjusteUseCase (HU-CON-06, ajuste manual) > si la cuenta ya se pagó, el excedente queda como saldo a favor del marketplace 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > RegistrarAjusteUseCase (HU-CON-06, ajuste manual) > rechaza fechas anteriores a la venta y roles distintos de CONTADOR 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > ProcesarAjusteOrdenUseCase (HU-CON-06, eventos de Órdenes) > orden.cancelada multi-vendedor: un ajuste por línea; repetido -> YA_PROCESADO 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > ProcesarAjusteOrdenUseCase (HU-CON-06, eventos de Órdenes) > orden.devuelta parcial y luego orden.cancelada revierten todo, sin pasarse 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > ProcesarAjusteOrdenUseCase (HU-CON-06, eventos de Órdenes) > una orden nunca registrada responde IGNORADO y queda en evento_ignorado 1ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > ProcesarAjusteOrdenUseCase (HU-CON-06, eventos de Órdenes) > una devolución que excede lo ajustable revierte todo el evento 2ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > ProcesarAjusteOrdenUseCase (HU-CON-06, eventos de Órdenes) > es exclusivo del rol SISTEMA 1ms
+ ✓ |unit| test/unit/application/AjustesUseCase.test.ts > ListarAjustesQuery > filtra por venta y valida el rango de fechas 4ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > registra la venta, su comisión y la cuenta por pagar 15ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > deja auditoría y publica contabilidad.venta.registrada 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > un evento repetido responde YA_PROCESADO sin duplicar 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > una orden no confirmada se ignora y queda registrada como ignorada 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > una orden multi-vendedor genera una venta y una cuenta por vendedor 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > acumula los netos del mismo vendedor y quincena (90.000 + 45.000 = 135.000) 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > separa las cuentas por quincena 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > la misma orden con otro eventId responde ORDEN_DUPLICADA sin cambios 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > sin porcentaje vigente no registra nada (COMISION_NO_CONFIGURADA) 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > usa el porcentaje vigente en la fecha de la venta 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > RegistrarVentaConfirmadaUseCase > solo el rol SISTEMA puede registrar 0ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > ListarVentasQuery > lista las ventas con su comisión y filtra por vendedor 1ms
+ ✓ |unit| test/unit/application/RegistrarVentaConfirmadaUseCase.test.ts > ListarVentasQuery > valida el rango de fechas y el rol 0ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > muestra total vendido, comisión, pagado y pendiente del vendedor 21ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > F01: con movimientos en dos meses, filtrar un mes muestra solo ese mes 2ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > la regla de control cuadra con ajustes, pagos parciales y saldo a favor 4ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > propiedad: la regla de control cuadra tras cualquier secuencia de pagos y devoluciones 127ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > un vendedor sin movimientos devuelve ceros y la regla cuadra 1ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > valida las quincenas y el rango 2ms
+ ✓ |unit| test/unit/application/EstadoVendedorQuery.test.ts > EstadoVendedorQuery (HU-CON-07) > rol VENDEDOR preparado: solo consulta su propio estado 2ms
+ ✓ |unit| test/unit/application/ReporteIngresosQuery.test.ts > ReporteIngresosQuery (HU-CON-05) > suma ventas, comisiones y netos del rango, por día 19ms
+ ✓ |unit| test/unit/application/ReporteIngresosQuery.test.ts > ReporteIngresosQuery (HU-CON-05) > ubica los ajustes por la fecha del ajuste, no por la de la venta 3ms
+ ✓ |unit| test/unit/application/ReporteIngresosQuery.test.ts > ReporteIngresosQuery (HU-CON-05) > una venta a las 23:30 hora Colombia queda en ese día (no en el siguiente de UTC) 1ms
+ ✓ |unit| test/unit/application/ReporteIngresosQuery.test.ts > ReporteIngresosQuery (HU-CON-05) > un rango sin movimientos devuelve ceros sin error 1ms
+ ✓ |unit| test/unit/application/ReporteIngresosQuery.test.ts > ReporteIngresosQuery (HU-CON-05) > valida el rango (orden, fechas reales, máximo) y el rol 2ms
+ ✓ |unit| test/unit/application/ReporteIngresosQuery.test.ts > ReporteIngresosQuery (HU-CON-05) > propiedad: los totales coinciden con las transacciones registradas y con la suma por día 179ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > GET /health responde 200 sin autenticación 27ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > GET /health responde 503 si la base de datos no está disponible 5ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > propaga un correlation-id recibido 7ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > GET /me exige autenticación con formato problem+json 4ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > GET /me rechaza tokens desconocidos 7ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > GET /me incluye el vendedor del usuario con rol VENDEDOR 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > GET /me devuelve el usuario y sus roles 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > responde 404 problem+json en rutas inexistentes 7ms
+ ✓ |unit| test/unit/http/router.test.ts > Router del módulo > publica el contrato OpenAPI 6ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de comisión > GET exige autenticación 4ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de comisión > GET responde al contador aunque no haya configuración 14ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de comisión > GET rechaza una fecha mal formada 4ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de comisión > PUT es exclusivo del ADMIN 9ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de comisión > PUT valida el cuerpo 23ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de comisión > PUT responde 409 si la BD detecta vigencias solapadas 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > POST /eventos/orden-confirmada es exclusivo del rol SISTEMA 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > valida el evento contra el contrato v1 15ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > responde 201 PROCESADO, luego 200 YA_PROCESADO, y lista la venta 10ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > responde 200 IGNORADO para órdenes no confirmadas 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > GET /periodos y GET /cuentas-por-pagar reflejan las ventas registradas 10ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > GET /ventas/:id entrega el desglose y responde 404 o 400 según el id 13ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > GET /cuentas-por-pagar/resumen suma el saldo por vendedor 8ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > GET /cuentas-por-pagar valida filtros y rol 8ms
+ ✓ |unit| test/unit/application/ExportarExcelUseCase.test.ts > ExportarExcelUseCase (HU-CON-08) > F01: los valores exportados coinciden con el reporte en pantalla 80ms
+ ✓ |unit| test/unit/application/ExportarExcelUseCase.test.ts > ExportarExcelUseCase (HU-CON-08) > escribe las columnas de D-09 con celdas numéricas, no texto 17ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > docx: cuentas de 90.000 y 45.000, un pago de 90.000 deja la primera PAGADA y saldo 45.000 18ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > aplica FIFO: completa la cuenta más antigua y deja PARCIAL la siguiente 1ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > continúa una cuenta que ya tenía un pago parcial 0ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > rechaza un pago mayor a lo que se le debe al vendedor 1ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > rechaza pagar a un vendedor sin saldo pendiente 0ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > descuenta primero el saldo a favor del marketplace 2ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > con saldo a favor, el máximo a transferir es la deuda menos el saldo a favor 1ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > el saldo a favor nunca descuenta más que la deuda 0ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > exige valor positivo, referencia y una fecha que no sea futura 1ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > rechaza cuentas de otro vendedor 0ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > guarda la referencia y el soporte sin espacios sobrantes 0ms
+ ✓ |unit| test/unit/domain/PagoVendedor.test.ts > PagoVendedor (HU-CON-10, D-06) > propiedad: lo aplicado a las cuentas es igual al pago más el saldo a favor descontado 59ms
+ ✓ |unit| test/unit/application/ExportarExcelUseCase.test.ts > ExportarExcelUseCase (HU-CON-08) > filtra por vendedor y un rango vacío deja encabezados y totales en cero 34ms
+ ✓ |unit| test/unit/application/ExportarExcelUseCase.test.ts > ExportarExcelUseCase (HU-CON-08) > valida el rango igual que el reporte y exige rol 4ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ventas > GET /ventas valida filtros y rol 5ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de conciliación > POST /eventos/pago-recibido es del rol SISTEMA y valida el contrato 11ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de conciliación > el contador concilia un pago y consulta el resultado 15ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de conciliación > responde 404 / 400 / 422 según el error 11ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de conciliación > POST /pagos-recibidos/importar lee el CSV y devuelve el resultado por fila 15ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ajustes (HU-CON-06) > POST /ajustes registra una devolución parcial y GET /ajustes la lista 15ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ajustes (HU-CON-06) > POST /ajustes valida el cuerpo, el rol, la venta y el saldo ajustable 23ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ajustes (HU-CON-06) > POST /eventos/orden-cancelada responde 201 PROCESADO y luego YA_PROCESADO 10ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de ajustes (HU-CON-06) > POST /eventos/orden-devuelta valida el contrato y el rol 11ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de pagos a vendedores (HU-CON-10) > POST /pagos-vendedor registra el pago, deja la cuenta PARCIAL y GET lo lista 19ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de pagos a vendedores (HU-CON-10) > responde 422 si supera el saldo y 409 si la referencia se repite 12ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de pagos a vendedores (HU-CON-10) > valida el cuerpo, los filtros y los roles 16ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de pagos a vendedores (HU-CON-10) > un VENDEDOR solo ve sus propios pagos y cuentas; el COMPRADOR no accede 16ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta del estado por vendedor (HU-CON-07) > GET /vendedores/:id/estado entrega totales, quincenas y control 5ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta del estado por vendedor (HU-CON-07) > valida las quincenas y el rol 11ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta del estado por vendedor (HU-CON-07) > un VENDEDOR consulta su propio estado pero no el de otro vendedor 6ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta de auditoría (HU-CON-11) > GET /auditoria lista los movimientos solo para el administrador financiero 8ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > solo el ADMIN puede configurar 3ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > registra la primera vigencia 14ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > cierra la vigencia anterior el día previo al inicio de la nueva 3ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > acepta una vigencia retroactiva posterior al inicio de la actual 1ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > rechaza una vigencia que se solaparía y no deja cambios 1ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > valida porcentaje y fecha 0ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ConfigurarComisionUseCase > registra la auditoría con valores anteriores y nuevos 1ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ObtenerComisionVigenteQuery > devuelve la vigente de hoy por defecto y la de una fecha dada 1ms
+ ✓ |unit| test/unit/application/ConfigurarComisionUseCase.test.ts > ObtenerComisionVigenteQuery > exige rol CONTADOR o ADMIN_FINANCIERO 0ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta de exportación a Excel (HU-CON-08) > GET /exportaciones/excel descarga un .xlsx con el nombre del rango 50ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta de exportación a Excel (HU-CON-08) > valida el rango y el rol 7ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta del reporte de ingresos (HU-CON-05) > GET entrega totales, control y detalle por día para el contador y el administrador 5ms
+ ✓ |unit| test/unit/http/router.test.ts > Ruta del reporte de ingresos (HU-CON-05) > GET valida el rango y el rol 15ms
+ ✓ |unit| test/unit/http/router.test.ts > errorHandler > traduce errores de validación Zod a 400 1ms
+ ✓ |unit| test/unit/http/router.test.ts > errorHandler > traduce valores inválidos del dominio a 400 1ms
+ ✓ |unit| test/unit/http/router.test.ts > errorHandler > traduce violaciones de unicidad de PostgreSQL a 409 1ms
+ ✓ |unit| test/unit/http/router.test.ts > errorHandler > no expone detalles de errores inesperados 1ms
+ ✓ |unit| test/unit/http/router.test.ts > errorHandler > responde 400 ante JSON mal formado 2ms
+ ✓ |unit| test/unit/http/router.test.ts > Autenticación de módulos por clave de servicio (x-api-key) > acepta el evento con una clave válida y lo identifica como el módulo 4ms
+ ✓ |unit| test/unit/http/router.test.ts > Autenticación de módulos por clave de servicio (x-api-key) > una clave inválida o vacía es 401 aunque venga también un token válido 10ms
+ ✓ |unit| test/unit/http/router.test.ts > Autenticación de módulos por clave de servicio (x-api-key) > un servicio no accede a las rutas de usuarios 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Autenticación de módulos por clave de servicio (x-api-key) > un usuario ADMIN no puede enviar eventos 3ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de escrow (GUIA_EQUIPO_6, sección 6) > marca la entrega (sin cuerpo), bloquea el pago y la consulta la ve el ADMIN 12ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de escrow (GUIA_EQUIPO_6, sección 6) > un módulo bloquea y el ADMIN desbloquea con motivo; valida el cuerpo 14ms
+ ✓ |unit| test/unit/http/router.test.ts > Rutas de escrow (GUIA_EQUIPO_6, sección 6) > las operaciones son de los módulos (servicio): usuarios 403, sin credenciales 401 11ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > PagoRecibido > registra el pago con su día contable y órdenes sin repetir 19ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > PagoRecibido > valida referencia, valor y fecha 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > pago de 150.000 contra órdenes de 100.000 + 50.000 -> CONCILIADA 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > pago de 95.000 contra una orden de 100.000 -> diferencia -5.000, PENDIENTE 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > un pago mayor a las órdenes también queda PENDIENTE 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > sin valor indicado aplica el saldo pendiente de la orden (pago en partes) 0ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > permite indicar el valor aplicado por orden 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > rechaza aplicar más del saldo de la orden 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > rechaza órdenes repetidas, valores no positivos o ninguna orden 1ms
+ ✓ |unit| test/unit/domain/Conciliacion.test.ts > Conciliacion > aplica la tolerancia configurada 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > devolución total de 100.000 al 10 % revierte comisión 10.000 y neto 90.000 13ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > devolución parcial: reverso proporcional con el % aplicado originalmente 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > parcial + parcial no excede el total y la última cierra exacto 2ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > rechaza un ajuste mayor a lo que queda por ajustar 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > la cancelación revierte todo lo no ajustado y no admite otro valor 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > rechaza cancelar una venta ya ajustada por completo 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > exige motivo, valor en devoluciones y una fecha entre la venta y hoy 2ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > el periodo es la quincena en que ocurre el ajuste, no la de la venta 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > conSaldoAFavor no puede superar el neto revertido 1ms
+ ✓ |unit| test/unit/domain/AjusteContable.test.ts > AjusteContable (HU-CON-06, D-07) > propiedad: devoluciones parciales sucesivas cuadran al centavo con la venta 130ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > crea una vigencia GLOBAL abierta 2ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > valida la referencia según el alcance 1ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > valida las fechas de vigencia 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > al cerrarla termina el día anterior al inicio de la nueva 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > permite una nueva vigencia retroactiva si empieza después de la actual 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > rechaza una nueva vigencia que se solaparía con la actual 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > no cierra dos veces la misma vigencia 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > ConfiguracionComision > cubre la fecha desde el primer día hasta el último inclusive 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > seleccionarVigente > elige la vigencia GLOBAL según la fecha 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > seleccionarVigente > aplica la prioridad vendedor > categoría > global 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > seleccionarVigente > ignora configuraciones específicas fuera de su vigencia 0ms
+ ✓ |unit| test/unit/domain/ConfiguracionComision.test.ts > seleccionarVigente > devuelve undefined si nada cubre la fecha 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > identifica vendedor y periodo 1ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > calcula el pendiente después de la comisión 14ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > queda PARCIAL con un pago incompleto y pasa a PAGADO cuando el saldo llega a cero 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > una cuenta sin ventas está PENDIENTE con saldo 0 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > rechaza una orden repetida 1ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > rechaza una venta de otro vendedor 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > rechaza una venta de otra quincena 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar > rechaza un pago mayor al saldo o en cero 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar.revertir (HU-CON-06, D-07) > descuenta el neto revertido del saldo pendiente 1ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar.revertir (HU-CON-06, D-07) > si ya se pagó, lo que excede el pendiente queda como saldo a favor 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar.revertir (HU-CON-06, D-07) > rechaza un neto negativo 0ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar.reconstituir > retoma totales y órdenes persistidos y sigue acumulando 1ms
+ ✓ |unit| test/unit/domain/cuentaPorPagar.test.ts > CuentaPorPagar.reconstituir > rechaza un pagado mayor al total 0ms
+ ✓ |unit| test/unit/application/ConsultasCuentasYVentas.test.ts > ObtenerVentaQuery (HU-CON-02) > entrega bruto, % aplicado, comisión, neto y el nombre del vendedor 15ms
+ ✓ |unit| test/unit/application/ConsultasCuentasYVentas.test.ts > ObtenerVentaQuery (HU-CON-02) > una venta inexistente es NO_ENCONTRADO y el rol SISTEMA no puede consultar 1ms
+ ✓ |unit| test/unit/application/ConsultasCuentasYVentas.test.ts > ResumenSaldoVendedorQuery (HU-CON-03) > netos de 90.000 y 45.000 del mismo vendedor suman un saldo de 135.000 2ms
+ ✓ |unit| test/unit/application/ConsultasCuentasYVentas.test.ts > ResumenSaldoVendedorQuery (HU-CON-03) > sin periodo suma todas las quincenas del vendedor 1ms
+ ✓ |unit| test/unit/application/ConsultasCuentasYVentas.test.ts > ResumenSaldoVendedorQuery (HU-CON-03) > el listado de cuentas también trae el nombre del vendedor 1ms
+ ✓ |unit| test/unit/application/ConsultarAuditoriaQuery.test.ts > ConsultarAuditoriaQuery (HU-CON-11) > lista los movimientos del más reciente al más antiguo con los valores antes y después 23ms
+ ✓ |unit| test/unit/application/ConsultarAuditoriaQuery.test.ts > ConsultarAuditoriaQuery (HU-CON-11) > filtra por entidad, usuario y rango de días en hora de Colombia 3ms
+ ✓ |unit| test/unit/application/ConsultarAuditoriaQuery.test.ts > ConsultarAuditoriaQuery (HU-CON-11) > solo el ADMIN la consulta y valida el rango 3ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > JwksAuthContext > acepta un token firmado con la clave del proyecto y mapea el rol 5ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > JwksAuthContext > un VENDEDOR usa app_metadata.vendedor_id si existe 4ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > JwksAuthContext > rechaza una firma que no es del proyecto 3ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > JwksAuthContext > rechaza un token expirado 4ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > JwksAuthContext > rechaza otro emisor u otra audiencia 3ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > JwksAuthContext > rechaza un token HS256 y basura 1ms
+ ✓ |unit| test/unit/integration/JwksAuthContext.test.ts > emisorSupabase > arma el emisor de la URL del proyecto, con o sin barra final 0ms
+ ✓ |unit| test/unit/http/httpApp.test.ts > createHttpApp - rutas (GUIA_EQUIPO_6, sección 9) > monta la API en /api/contabilidad 20ms
+ ✓ |unit| test/unit/http/httpApp.test.ts > createHttpApp - rutas (GUIA_EQUIPO_6, sección 9) > atiende /health, /docs y /openapi.json en la raíz con las rutas del módulo 9ms
+ ✓ |unit| test/unit/http/httpApp.test.ts > createHttpApp - rutas (GUIA_EQUIPO_6, sección 9) > no expone otras rutas del módulo en la raíz 4ms
+ ✓ |unit| test/unit/http/httpApp.test.ts > createHttpApp - rutas (GUIA_EQUIPO_6, sección 9) > mantiene /api/v1/contabilidad como alias marcado como obsoleto 3ms
+ ✓ |unit| test/unit/http/httpApp.test.ts > createHttpApp - límite de peticiones (GUIA_EQUIPO_6, sección 7) > responde 429 problem+json al superar el límite general 14ms
+ ✓ |unit| test/unit/http/httpApp.test.ts > createHttpApp - límite de peticiones (GUIA_EQUIPO_6, sección 7) > los eventos y las exportaciones tienen su propio límite y /health no se limita 30ms
+ ✓ |unit| test/unit/domain/EscrowPedido.test.ts > EscrowPedido > la entrega inicia una retención de 72 h; después queda LIBERADO 2ms
+ ✓ |unit| test/unit/domain/EscrowPedido.test.ts > EscrowPedido > marcar la entrega dos veces no reinicia el plazo 0ms
+ ✓ |unit| test/unit/domain/EscrowPedido.test.ts > EscrowPedido > el bloqueo por PQR retiene el pago aunque hayan pasado las 72 h 0ms
+ ✓ |unit| test/unit/domain/EscrowPedido.test.ts > EscrowPedido > al desbloquear vuelve a la retención original (o queda LIBERADO si ya pasó) 0ms
+ ✓ |unit| test/unit/domain/EscrowPedido.test.ts > EscrowPedido > sin entrega retiene el pago; también se puede bloquear antes de entregar 0ms
+ ✓ |unit| test/unit/domain/EscrowPedido.test.ts > EscrowPedido > valida el pedido, la fecha de entrega y el motivo 1ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > escenario 1: venta de 100000 al 10 % -> comisión 10000 y neto 90000 2ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > escenario 2: un cambio de porcentaje no altera una comisión ya calculada 0ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > escenario 3: con decimales redondea HALF_UP y bruto = comisión + neto 0ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > redondea hacia arriba justo en la mitad (0.005 -> 0.01) 0ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > con porcentaje 0 la comisión es 0 y el neto es el bruto 0ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > rechaza un valor bruto de cero 0ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > propiedad: para cualquier bruto y porcentaje, bruto = comisión + neto y nada es negativo 6ms
+ ✓ |unit| test/unit/domain/ComisionVenta.test.ts > ComisionVenta > toJSON entrega todo como texto con el porcentaje aplicado 1ms
+ ✓ |unit| test/unit/integration/Pagos.test.ts > MockPaymentsGateway > genera eventos que cumplen el contrato pago.recibido v1 5ms
+ ✓ |unit| test/unit/integration/Pagos.test.ts > leerCsvPagos > lee las filas, las órdenes separadas por ";" y fechas con o sin hora 1ms
+ ✓ |unit| test/unit/integration/Pagos.test.ts > leerCsvPagos > marca las filas inválidas sin detener la lectura 0ms
+ ✓ |unit| test/unit/integration/Pagos.test.ts > leerCsvPagos > acepta el BOM que agrega Excel al guardar como CSV UTF-8 1ms
+ ✓ |unit| test/unit/integration/Pagos.test.ts > leerCsvPagos > rechaza un encabezado distinto o un archivo vacío 0ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > ObtenerEstadoModulo > reporta ok cuando la base de datos responde 2ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > ObtenerEstadoModulo > reporta degradado cuando la base de datos no responde 0ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > exigirRol > permite a un actor con el rol requerido 1ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > exigirRol > rechaza a un actor sin el rol requerido 0ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > alcanceVendedor y exigirServicio > ADMIN consulta cualquier vendedor o todos 0ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > alcanceVendedor y exigirServicio > VENDEDOR queda limitado a su propio vendedor 0ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > alcanceVendedor y exigirServicio > COMPRADOR, un VENDEDOR sin vendedor asociado y los servicios no consultan vendedores 1ms
+ ✓ |unit| test/unit/application/ObtenerEstadoModulo.test.ts > alcanceVendedor y exigirServicio > solo un servicio pasa exigirServicio 1ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > SupabaseAuthContext > valida el token con Supabase y mapea el rol sin importar mayúsculas 1ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > SupabaseAuthContext > un VENDEDOR se identifica con su UUID si no trae vendedor_id 0ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > SupabaseAuthContext > un token inválido, expirado o un fallo de red devuelven null (401) 0ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > SupabaseAuthContext > un usuario sin rol conocido queda sin roles (403 en las rutas) 0ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > actorDesdeClaims > usa app_metadata.vendedor_id cuando existe y acepta una lista de roles 1ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > actorDesdeClaims > rechaza claims sin sub 0ms
+ ✓ |unit| test/unit/integration/SupabaseAuthContext.test.ts > actorDesdeClaims > no asigna vendedorId a quien no es VENDEDOR 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > HttpSellersGateway > consulta los ids sin repetir, con x-api-key, y devuelve los nombres 2ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > HttpSellersGateway > sin ids no llama a Vendedores 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > HttpSellersGateway > ignora elementos inválidos y ids que no se pidieron 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > HttpSellersGateway > con un error HTTP devuelve un mapa vacío sin fallar 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > HttpSellersGateway > con un cuerpo que no es lista devuelve un mapa vacío sin fallar 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > HttpSellersGateway > con un error de red o timeout devuelve un mapa vacío sin fallar 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > crearSellersGateway > INTEGRATION_MODE=mock usa el catálogo simulado 0ms
+ ✓ |unit| test/unit/integration/HttpSellersGateway.test.ts > crearSellersGateway > INTEGRATION_MODE=http usa el adaptador HTTP y exige VENDEDORES_URL 1ms
+ ✓ |unit| test/unit/domain/Money.test.ts > Money > representa montos con 2 decimales 2ms
+ ✓ |unit| test/unit/domain/Money.test.ts > Money > rechaza más de 2 decimales y valores no numéricos 1ms
+ ✓ |unit| test/unit/domain/Money.test.ts > Money > suma y resta sin errores de coma flotante 1ms
+ ✓ |unit| test/unit/domain/Money.test.ts > Money > aplica porcentajes con redondeo HALF_UP a 2 decimales 1ms
+ ✓ |unit| test/unit/domain/Money.test.ts > Money > mantiene el invariante bruto = comisión + neto calculando el neto por resta 1ms
+ ✓ |unit| test/unit/domain/Money.test.ts > Money > compara montos 0ms
+ ✓ |unit| test/unit/domain/VentaContable.test.ts > VentaContable > registra una orden confirmada con su día y quincena contables 12ms
+ ✓ |unit| test/unit/domain/VentaContable.test.ts > VentaContable > solo acepta órdenes CONFIRMADA 0ms
+ ✓ |unit| test/unit/domain/VentaContable.test.ts > VentaContable > usa la hora de Colombia para el día y la quincena 0ms
+ ✓ |unit| test/unit/domain/VentaContable.test.ts > VentaContable > exige valor bruto positivo, orden y vendedor 0ms
+ ✓ |unit| test/unit/domain/VentaContable.test.ts > VentaContable > sin categoría queda en null 0ms
+ ✓ |unit| test/unit/domain/Periodo.test.ts > Periodo (quincenal) > asigna la quincena según el día en hora de Colombia 12ms
+ ✓ |unit| test/unit/domain/Periodo.test.ts > Periodo (quincenal) > usa la zona horaria contable y no la UTC para el corte 0ms
+ ✓ |unit| test/unit/domain/Periodo.test.ts > Periodo (quincenal) > calcula fechas de inicio y fin, incluyendo febrero 0ms
+ ✓ |unit| test/unit/domain/Periodo.test.ts > Periodo (quincenal) > avanza al siguiente periodo, cruzando el año 0ms
+ ✓ |unit| test/unit/domain/Periodo.test.ts > Periodo (quincenal) > rechaza códigos inválidos 0ms
+ ✓ |unit| test/unit/config/env.test.ts > loadConfig > por defecto usa AUTH_MODE=mock y sin claves de servicio 3ms
+ ✓ |unit| test/unit/config/env.test.ts > loadConfig > AUTH_MODE=supabase exige la URL y la publishable key 1ms
+ ✓ |unit| test/unit/config/env.test.ts > loadConfig > AUTH_MODE=jwks solo exige la URL del proyecto 0ms
+ ✓ |unit| test/unit/config/env.test.ts > loadConfig > INTEGRATION_MODE distinto de mock exige VENDEDORES_URL 0ms
+ ✓ |unit| test/unit/config/env.test.ts > loadConfig > en producción no permite mock y exige claves de servicio 1ms
+ ✓ |unit| test/unit/config/env.test.ts > loadConfig > informa un SERVICE_API_KEYS mal formado 0ms
+ ✓ |unit| test/unit/integration/OutboxRelay.test.ts > parseDestinosOutbox > lee "tipo=url" separados por coma, con * como destino por defecto 1ms
+ ✓ |unit| test/unit/integration/OutboxRelay.test.ts > parseDestinosOutbox > rechaza entradas sin url http(s) o con tipos repetidos 1ms
+ ✓ |unit| test/unit/integration/OutboxRelay.test.ts > esperaReintento > duplica la espera en cada intento hasta el tope 0ms
+ ✓ |unit| test/unit/integration/OutboxRelay.test.ts > configuración del relay > sin OUTBOX_DESTINOS el relay queda deshabilitado; los valores por defecto son razonables 2ms
+ ✓ |unit| test/unit/integration/OutboxRelay.test.ts > configuración del relay > informa un OUTBOX_DESTINOS mal formado 1ms
+ ✓ |unit| test/unit/integration/ApiKeyServiceAuth.test.ts > ApiKeyServiceAuth > identifica el módulo dueño de la clave 1ms
+ ✓ |unit| test/unit/integration/ApiKeyServiceAuth.test.ts > ApiKeyServiceAuth > rechaza claves desconocidas 0ms
+ ✓ |unit| test/unit/integration/ApiKeyServiceAuth.test.ts > parseServiceApiKeys > lee "modulo:clave" separados por coma 0ms
+ ✓ |unit| test/unit/integration/ApiKeyServiceAuth.test.ts > parseServiceApiKeys > rechaza formatos inválidos, claves cortas y módulos repetidos 1ms
+ ✓ |unit| test/unit/integration/MockOrdersGateway.test.ts > MockOrdersGateway > genera eventos que cumplen el contrato orden.confirmada v1 4ms
+ ✓ |unit| test/unit/integration/MockOrdersGateway.test.ts > MockOrdersGateway > respeta vendedores, valores, estado y fecha indicados 1ms
+ ✓ |unit| test/unit/integration/MockOrdersGateway.test.ts > MockOrdersGateway > genera un eventId distinto en cada evento 0ms
+ ✓ |unit| test/unit/domain/FechaContable.test.ts > FechaContable > acepta fechas reales AAAA-MM-DD 1ms
+ ✓ |unit| test/unit/domain/FechaContable.test.ts > FechaContable > rechaza formatos o fechas inexistentes 0ms
+ ✓ |unit| test/unit/domain/FechaContable.test.ts > FechaContable > determina el día en hora de Colombia (UTC-5) 11ms
+ ✓ |unit| test/unit/domain/FechaContable.test.ts > FechaContable > calcula el día anterior cruzando meses y años 0ms
+ ✓ |unit| test/unit/config/pool.test.ts > opcionesSsl > disable no usa TLS y no-verify no valida el certificado 1ms
+ ✓ |unit| test/unit/config/pool.test.ts > opcionesSsl > verify valida el certificado y acepta la CA con saltos de línea escapados 0ms
+ ✓ |unit| test/unit/config/pool.test.ts > opcionesPoolDesdeEntorno > lee DATABASE_SSL y DATABASE_SSL_CA, y rechaza valores desconocidos 1ms
+ ✓ |unit| test/unit/integration/MockSellersGateway.test.ts > MockSellersGateway > conoce a los vendedores del simulador de órdenes (V-1 a V-5) 1ms
+ ✓ |unit| test/unit/integration/MockSellersGateway.test.ts > MockSellersGateway > omite los ids desconocidos y los repetidos 1ms
+ ✓ |unit| test/unit/domain/Porcentaje.test.ts > Porcentaje > acepta valores entre 0 y 100 con hasta 4 decimales 2ms
+ ✓ |unit| test/unit/domain/Porcentaje.test.ts > Porcentaje > rechaza valores fuera de rango o con demasiados decimales 1ms
+ ✓ |unit| test/unit/domain/Porcentaje.test.ts > Porcentaje > compara por valor 0ms
+
+ Test Files  36 passed (36)
+      Tests  304 passed (304)
+   Start at  19:10:09
+   Duration  2.55s (tests 39%, import 36%, transform 23%, worker 2%)
+

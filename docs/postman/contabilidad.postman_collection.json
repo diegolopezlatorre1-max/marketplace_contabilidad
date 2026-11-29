@@ -2416,6 +2416,283 @@
               }
             }
           ]
+        },
+        {
+          "name": "Orden nueva para devolución (vendedor propio, 100.000) -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventIdDev}}\",\n  \"version\": 1,\n  \"ocurridoEn\": \"{{ahoraIso}}\",\n  \"tipo\": \"orden.confirmada\",\n  \"numeroOrden\": \"{{numeroOrdenDev}}\",\n  \"fecha\": \"{{ahoraIso}}\",\n  \"estado\": \"CONFIRMADA\",\n  \"moneda\": \"COP\",\n  \"lineas\": [\n    {\n      \"vendedorId\": \"{{vendedorDev}}\",\n      \"valorBruto\": \"100000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eventos/orden-confirmada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eventos",
+                "orden-confirmada"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Orden y vendedor propios para probar orden.devuelta sin alterar el reporte del vendedor 1.",
+                  "pm.collectionVariables.set('numeroOrdenDev', 'ORD-PM-DEV-' + Date.now());",
+                  "pm.collectionVariables.set('vendedorDev', pm.collectionVariables.get('vendedor1') + '-DEV');",
+                  "pm.collectionVariables.set('eventIdDev', 'evt-pm-dev-' + pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('PROCESADO', () => pm.expect(pm.response.json().resultado).to.eql('PROCESADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Evento orden.devuelta parcial de 30.000 -> 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventIdDev}}-devuelta\",\n  \"version\": 1,\n  \"ocurridoEn\": \"{{ahoraIso}}\",\n  \"tipo\": \"orden.devuelta\",\n  \"numeroOrden\": \"{{numeroOrdenDev}}\",\n  \"fecha\": \"{{ahoraIso}}\",\n  \"motivo\": \"Devolución del comprador\",\n  \"lineas\": [\n    {\n      \"vendedorId\": \"{{vendedorDev}}\",\n      \"valorDevuelto\": \"30000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eventos/orden-devuelta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eventos",
+                "orden-devuelta"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('PROCESADO', () => pm.expect(pm.response.json().resultado).to.eql('PROCESADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mismo evento orden.devuelta otra vez -> 200 YA_PROCESADO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventIdDev}}-devuelta\",\n  \"version\": 1,\n  \"ocurridoEn\": \"{{ahoraIso}}\",\n  \"tipo\": \"orden.devuelta\",\n  \"numeroOrden\": \"{{numeroOrdenDev}}\",\n  \"fecha\": \"{{ahoraIso}}\",\n  \"motivo\": \"Devolución del comprador\",\n  \"lineas\": [\n    {\n      \"vendedorId\": \"{{vendedorDev}}\",\n      \"valorDevuelto\": \"30000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eventos/orden-devuelta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eventos",
+                "orden-devuelta"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('YA_PROCESADO', () => pm.expect(pm.response.json().resultado).to.eql('YA_PROCESADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "orden.devuelta mayor a lo pendiente (80.000 de 70.000) -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventIdDev}}-exceso\",\n  \"version\": 1,\n  \"ocurridoEn\": \"{{ahoraIso}}\",\n  \"tipo\": \"orden.devuelta\",\n  \"numeroOrden\": \"{{numeroOrdenDev}}\",\n  \"fecha\": \"{{ahoraIso}}\",\n  \"motivo\": \"Devolución del comprador\",\n  \"lineas\": [\n    {\n      \"vendedorId\": \"{{vendedorDev}}\",\n      \"valorDevuelto\": \"80000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eventos/orden-devuelta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eventos",
+                "orden-devuelta"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('AJUSTE_EXCEDE_SALDO', () => pm.expect(pm.response.json().code).to.eql('AJUSTE_EXCEDE_SALDO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "orden.devuelta sin valorDevuelto -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{eventIdDev}}-invalido\",\n  \"version\": 1,\n  \"ocurridoEn\": \"{{ahoraIso}}\",\n  \"tipo\": \"orden.devuelta\",\n  \"numeroOrden\": \"{{numeroOrdenDev}}\",\n  \"fecha\": \"{{ahoraIso}}\",\n  \"motivo\": \"Sin valor\",\n  \"lineas\": [\n    {\n      \"vendedorId\": \"{{vendedorDev}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eventos/orden-devuelta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eventos",
+                "orden-devuelta"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSistema}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('VALIDACION', () => pm.expect(pm.response.json().code).to.eql('VALIDACION'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
