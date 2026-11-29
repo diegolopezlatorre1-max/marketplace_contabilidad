@@ -145,6 +145,76 @@ El plan gratuito se suspende tras 15 min sin tráfico: la primera petición pued
 > Command vacío), no con el Blueprint. No se despliega solo: después de cada merge a `main` use
 > _Manual Deploy → Deploy latest commit_. Las migraciones se aplican al arrancar el contenedor.
 
+## Responsables
+
+| Integrante        | Historias de usuario                                                           | Además                                                            |
+| ----------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Carlos Larrahondo | HU-CON-09, 01 (Sprint 1) · HU-CON-04 (Sprint 2) · HU-CON-10, 07 (Sprint 3)     | Autenticación, escrow, outbox, despliegue en Render e integración |
+| Diego Lopez       | HU-CON-02, 03 (Sprint 1) · HU-CON-06, 05 (Sprint 2) · HU-CON-08, 11 (Sprint 3) |                                                                   |
+
+## Servicios, puertos y dependencias
+
+| Servicio                  | Puerto / URL                                                                | Depende de                                   |
+| ------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
+| API (local / Docker)      | `http://localhost:3000/api/contabilidad`                                    | PostgreSQL :5432                             |
+| API (Render)              | `https://marketplace-contabilidad-api.onrender.com/api/contabilidad` (:443) | PostgreSQL de Supabase, Supabase Auth (JWKS) |
+| PostgreSQL                | :5432 (local / Docker) · Supabase Session pooler :5432 (TLS)                |                                              |
+| Notificaciones (Equipo 3) | `https://notificaciones-sprint3.onrender.com/api/eventos/contabilidad`      | Recibe eventos del outbox con `x-api-key`    |
+| Vendedores                | `{VENDEDORES_URL}/vendedores?ids=...`                                       | Sin API publicada (`MockSellersGateway`)     |
+
+## Endpoints
+
+Base `/api/contabilidad`. Contrato completo en [`docs/contrato-api-v1.md`](docs/contrato-api-v1.md) y en `/docs` (Swagger).
+
+| Método     | Ruta                                                                               | Acceso                       |
+| ---------- | ---------------------------------------------------------------------------------- | ---------------------------- |
+| GET        | `/health`, `/me`                                                                   | Público / autenticado        |
+| POST       | `/eventos/orden-confirmada`, `/eventos/orden-cancelada`, `/eventos/orden-devuelta` | Servicio (Órdenes)           |
+| POST       | `/eventos/pago-recibido`                                                           | Servicio (Pagos)             |
+| POST       | `/escrow/marcar-entrega/{pedidoId}`, `/escrow/bloquear/{pedidoId}`                 | Servicio                     |
+| POST · GET | `/escrow/desbloquear/{pedidoId}`, `/escrow/{pedidoId}`                             | ADMIN                        |
+| GET · PUT  | `/comisiones/configuracion`                                                        | ADMIN                        |
+| GET        | `/ventas`, `/ventas/{id}`, `/periodos`                                             | ADMIN                        |
+| GET        | `/cuentas-por-pagar`, `/cuentas-por-pagar/resumen`                                 | ADMIN, VENDEDOR / ADMIN      |
+| GET · POST | `/pagos-recibidos`, `/pagos-recibidos/importar` (CSV)                              | ADMIN                        |
+| POST · GET | `/conciliaciones`, `/conciliaciones/{id}`                                          | ADMIN                        |
+| POST · GET | `/ajustes`                                                                         | ADMIN                        |
+| GET        | `/reportes/ingresos`, `/exportaciones/excel`                                       | ADMIN                        |
+| POST · GET | `/pagos-vendedor`                                                                  | ADMIN (GET también VENDEDOR) |
+| GET        | `/vendedores/{id}/estado`                                                          | ADMIN, VENDEDOR              |
+| GET        | `/auditoria`                                                                       | ADMIN                        |
+
+## Datos intercambiados
+
+| Flujo                         | Dato (contrato v1)                                      | Campos principales                                                                                      |
+| ----------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Órdenes → Contabilidad        | `orden.confirmada`, `orden.cancelada`, `orden.devuelta` | `eventId`, `version`, `numeroOrden`, `fecha`, `estado`, `lineas[vendedorId, valorBruto, valorDevuelto]` |
+| Órdenes → Contabilidad        | Escrow: marcar entrega / bloquear                       | `pedidoId`, `fechaEntrega`, `motivo`                                                                    |
+| Pagos → Contabilidad          | `pago.recibido`                                         | `eventId`, `referenciaPasarela`, `fecha`, `valor`, `moneda`, `origen`, `ordenes[]`                      |
+| Contabilidad → Notificaciones | `contabilidad.pago-vendedor.registrado` (v2)            | `eventId`, `tipo`, `correlationId`, `payload{pagoId, vendedorId, valor, referencia, ordenes, cuentas}`  |
+| Contabilidad → Vendedores     | Consulta de nombres                                     | `ids` → `[{ id, nombre }]`                                                                              |
+| Supabase Auth → Contabilidad  | JWT de usuario                                          | `sub`, `app_metadata.role`, `app_metadata.vendedor_id`, `iss`, `aud`, `exp`                             |
+
+## Matriz de integración
+
+| Proveedor      | Consumidor   | Endpoint                                                                    | Estado    | Evidencia                                                                                  |
+| -------------- | ------------ | --------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------ |
+| Contabilidad   | Pagos        | `POST /eventos/pago-recibido` (Render, `x-api-key`)                         | REAL      | Evento enviado por el servicio de Pagos al servicio en Render                              |
+| Notificaciones | Contabilidad | `POST https://notificaciones-sprint3.onrender.com/api/eventos/contabilidad` | REAL      | Relay del outbox en Render → 200 (27/11/2026), commit `7910d08`, Postman carpeta 13        |
+| Contabilidad   | Órdenes      | `POST /eventos/orden-*`                                                     | MOCK      | `npm run simular:orden`, Postman carpetas 3 y 6, F08 CP-01/CN-01                           |
+| Contabilidad   | Órdenes      | `POST /escrow/marcar-entrega/{pedidoId}`, `/escrow/bloquear/{pedidoId}`     | PENDIENTE | Rutas desplegadas y probadas (Postman carpeta 12); Órdenes no confirma las llamadas (B-07) |
+| Vendedores     | Contabilidad | `GET {VENDEDORES_URL}/vendedores?ids=...`                                   | MOCK      | `MockSellersGateway`; `HttpSellersGateway` listo; no existe API de Vendedores (B-06)       |
+| Supabase Auth  | Contabilidad | JWKS · `Authorization: Bearer`                                              | PENDIENTE | `JwksAuthContext` activo en Render; falta confirmar el rol y usuarios de prueba (B-03)     |
+
+Causas, dependencias, responsables y acciones de cada pendiente: [`docs/repo-y-bloqueos.md`](docs/repo-y-bloqueos.md).
+
+## Diagramas y evidencias
+
+- Diagramas: [`docs/diagramas/`](docs/diagramas) (C4 de contexto y de contenedores, arquitectura hexagonal y UML de clases de puertos y adaptadores).
+- Pruebas F08 por historia de usuario: [`docs/prueba-f08.md`](docs/prueba-f08.md).
+- Evidencias de ejecución: [`docs/evidencias/`](docs/evidencias) (reporte HTML de Newman, salida de Vitest unitarias e integración, captura de Swagger).
+- Colección Postman: [`docs/postman/`](docs/postman).
+
 ## Calidad
 
 ```bash
